@@ -1,0 +1,126 @@
+import type { SimulationInputs } from '../engine/coordinate-system'
+
+export interface MotionPreset {
+  id: string
+  name: string
+  category: 'neutral' | 'correct' | 'mistake'
+  description: string
+  inputs: Partial<SimulationInputs>
+}
+
+export const MOTION_PRESETS: MotionPreset[] = [
+  {
+    id: 'neutral-stance',
+    name: 'Neutral Stance',
+    category: 'neutral',
+    description: 'Centered athletic stance over a flat board with balanced 50/50 foot pressure.',
+    inputs: {
+      facing: 'downhill',
+      edgeType: 'flat',
+      edgeAngle: 0,
+      frontFootPressure: 50,
+      hipForeAft: 0,
+      hipToeHeel: 0,
+      autoBalance: true,
+      kneeFlexion: 0.42,
+      torsoLean: 4,
+      heading: 0,
+      pitch: 0,
+    },
+  },
+  {
+    id: 'correct-heel-edge',
+    name: 'Correct Heel Edge',
+    category: 'correct',
+    description: 'Controlled 22° uphill heel edge with flexed knees and stacked hips.',
+    inputs: {
+      facing: 'downhill',
+      edgeType: 'heel',
+      edgeAngle: 22,
+      frontFootPressure: 50,
+      hipForeAft: 0,
+      hipToeHeel: -0.2,
+      autoBalance: true,
+      kneeFlexion: 0.5,
+      torsoLean: 6,
+      heading: 0,
+      pitch: 0,
+    },
+  },
+  {
+    id: 'correct-toe-edge',
+    name: 'Correct Toe Edge',
+    category: 'correct',
+    description: 'Uphill-facing 22° toe edge with shin-to-tongue pressure and balanced hips.',
+    inputs: {
+      facing: 'uphill',
+      edgeType: 'toe',
+      edgeAngle: 22,
+      frontFootPressure: 50,
+      hipForeAft: 0,
+      hipToeHeel: 0.25,
+      autoBalance: true,
+      kneeFlexion: 0.52,
+      torsoLean: 4,
+      heading: 0,
+      pitch: 0,
+    },
+  },
+  {
+    id: 'excessive-backward-lean',
+    name: 'Excessive Backward Lean',
+    category: 'mistake',
+    description: 'Hips and torso thrown far back over the heel edge—COM shifts behind support.',
+    inputs: {
+      facing: 'downhill',
+      edgeType: 'heel',
+      edgeAngle: 24,
+      frontFootPressure: 30,
+      hipForeAft: -0.45,
+      hipToeHeel: -0.9,
+      autoBalance: false,
+      kneeFlexion: 0.28,
+      torsoLean: -20,
+      heading: 0,
+      pitch: 0,
+    },
+  },
+  {
+    id: 'excessive-forward-bend',
+    name: 'Excessive Torso Bend',
+    category: 'mistake',
+    description: 'Straighter legs with waist bent sharply forward (+32°), pulling chest over toes.',
+    inputs: {
+      facing: 'downhill',
+      edgeType: 'heel',
+      edgeAngle: 14,
+      frontFootPressure: 55,
+      hipForeAft: 0,
+      hipToeHeel: -0.35,
+      autoBalance: false,
+      kneeFlexion: 0.14,
+      torsoLean: 32,
+      heading: 0,
+      pitch: 0,
+    },
+  },
+  {
+    id: 'uneven-pressure',
+    name: 'Uneven Pressure (85/15)',
+    category: 'mistake',
+    description: 'Illustrative extreme 85% front / 15% rear pressure shift with back-seat hips.',
+    inputs: {
+      facing: 'downhill',
+      edgeType: 'heel',
+      edgeAngle: 16,
+      frontFootPressure: 85,
+      hipForeAft: -0.55,
+      hipToeHeel: -0.1,
+      autoBalance: true,
+      kneeFlexion: 0.4,
+      torsoLean: 2,
+      heading: 18,
+      pitch: 0,
+    },
+  },
+]

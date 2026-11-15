@@ -1,0 +1,152 @@
+.panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.heading {
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  margin-bottom: 0;
+}
+
+.list {
+  margin: 0;
+  padding-left: 1.15rem;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.stepsList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.stepCard,
+.stepCardActive {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-subtle);
+  padding: 0.6rem 0.7rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.stepCardActive {
+  border-color: var(--accent-blue);
+  background: var(--accent-blue-soft);
+}
+
+.stepHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: var(--text-xs);
+  color: var(--text-primary);
+}
+
+.stepTextList {
+  margin: 0;
+  padding-left: 1rem;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.cuesRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.indicators {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.indicatorRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: var(--text-xs);
+  background: var(--bg-surface-subtle);
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--radius-sm);
+}
+
+.indicatorRow dt {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.indicatorRow dd {
+  margin: 0;
+  color: var(--text-secondary);
+  text-align: right;
+}
+
+.mistakesList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.mistakeItem {
+  background: var(--status-warn-soft);
+  border: 1px solid rgba(217, 119, 6, 0.25);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.65rem;
+  font-size: var(--text-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.mistakeText,
+.correctionText {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.checkItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.checkItem input {
+  margin-top: 0.15rem;
+  min-width: 18px;
+  min-height: 18px;
+}

@@ -1,0 +1,10 @@
+.title {
+  font-size: var(--text-xl);
+  margin-bottom: 0.15rem;
+}
+
+.subtitle {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  margin-bottom: 0;
+}

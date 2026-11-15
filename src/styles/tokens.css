@@ -1,0 +1,67 @@
+/* SNOWBOARD LAB Design Tokens — Snow / Ice Technical Educational Palette */
+
+:root {
+  /* Surfaces */
+  --bg-canvas: #F3F6F9;
+  --bg-surface: #FFFFFF;
+  --bg-surface-subtle: #EAF0F6;
+  --bg-viewport: #E3ECF5;
+  --bg-viewport-dark: #1A2842;
+
+  /* Text */
+  --text-primary: #14213D;
+  --text-secondary: #3E4C66;
+  --text-muted: #64748B;
+  --text-inverse: #F8FAFC;
+
+  /* Brand & Semantic Accents */
+  --accent-blue: #2F80ED;
+  --accent-blue-soft: rgba(47, 128, 237, 0.12);
+  --accent-blue-border: rgba(47, 128, 237, 0.35);
+
+  --accent-orange: #F2994A;
+  --accent-orange-strong: #E06D1B;
+  --accent-orange-soft: rgba(242, 153, 74, 0.15);
+  --accent-orange-border: rgba(242, 153, 74, 0.45);
+
+  --status-good: #1F9D6B;
+  --status-good-soft: rgba(31, 157, 107, 0.12);
+  --status-warn: #D97706;
+  --status-warn-soft: rgba(217, 119, 6, 0.14);
+  --status-danger: #DC2626;
+  --status-danger-soft: rgba(220, 38, 38, 0.12);
+
+  /* Borders */
+  --border-subtle: #D6E0EB;
+  --border-strong: #B8C7D9;
+
+  /* Typography */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Type Scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(20, 33, 61, 0.06);
+  --shadow-md: 0 4px 12px rgba(20, 33, 61, 0.08);
+
+  /* Layout */
+  --nav-height: 60px;
+  --container-max: 1440px;
+
+  /* Touch targets */
+  --touch-min: 44px;
+}
