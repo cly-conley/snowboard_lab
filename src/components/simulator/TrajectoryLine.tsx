@@ -21,9 +21,22 @@ export function TrajectoryLine({ frame }: TrajectoryLineProps) {
   )
 
   const arrowQuat = useMemo(() => {
-    const dir = new THREE.Vector3(velocityDirSlope.x, 0, velocityDirSlope.z).normalize()
+    const dir = new THREE.Vector3(velocityDirSlope.x, 0, velocityDirSlope.z)
+    if (trajectorySlope.length >= 2) {
+      const prev = trajectorySlope[trajectorySlope.length - 2]
+      const last = trajectorySlope[trajectorySlope.length - 1]
+      const tangent = new THREE.Vector3(last.x - prev.x, 0, last.z - prev.z)
+      if (tangent.lengthSq() > 1e-6) {
+        dir.copy(tangent)
+      }
+    }
+    if (dir.lengthSq() > 1e-6) {
+      dir.normalize()
+    } else {
+      dir.set(0, 0, 1)
+    }
     return new THREE.Quaternion().setFromUnitVectors(UP_Y, dir)
-  }, [velocityDirSlope])
+  }, [trajectorySlope, velocityDirSlope])
 
   const endPt = trajectorySlope[trajectorySlope.length - 1]
 

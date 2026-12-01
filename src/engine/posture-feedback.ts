@@ -1,4 +1,5 @@
 import type { SimulationFrame } from './motion-engine'
+import { formatWarningEn } from './warning-messages'
 
 export type FeedbackCode =
   | 'downhill-edge'
@@ -26,12 +27,12 @@ export function evaluatePostureFeedback(frame: SimulationFrame): FeedbackItem[] 
   const items: FeedbackItem[] = []
   const { inputs, joints, posture, edge, pressure } = frame
 
-  if (edge.warning) {
+  if (edge.warningCode === 'downhill-edge') {
     items.push({
       code: 'downhill-edge',
       level: 'warn',
       title: 'Downhill Edge Engaged',
-      detail: edge.warning,
+      detail: formatWarningEn('downhill-edge', { edgeType: edge.edgeType, facing: inputs.facing }),
     })
   }
 
@@ -79,12 +80,12 @@ export function evaluatePostureFeedback(frame: SimulationFrame): FeedbackItem[] 
     })
   }
 
-  if (pressure.consistencyHint) {
+  if (pressure.hintCode) {
     items.push({
       code: 'pressure-mismatch',
       level: 'info',
       title: 'Pressure vs. Hip Alignment',
-      detail: pressure.consistencyHint,
+      detail: formatWarningEn(pressure.hintCode, { edgeType: edge.edgeType, facing: inputs.facing }),
     })
   }
 

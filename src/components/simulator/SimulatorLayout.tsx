@@ -1,26 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useI18n } from '../../store/language-store'
 import styles from './SimulatorLayout.module.css'
-
-export function useIsDesktop(breakpointPx = 960): boolean {
-  const [isDesktop, setIsDesktop] = useState(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-      return true
-    }
-    return window.matchMedia(`(min-width: ${breakpointPx}px)`).matches
-  })
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
-    const mq = window.matchMedia(`(min-width: ${breakpointPx}px)`)
-    const update = () => setIsDesktop(mq.matches)
-    update()
-    mq.addEventListener('change', update)
-    return () => mq.removeEventListener('change', update)
-  }, [breakpointPx])
-
-  return isDesktop
-}
 
 interface SimulatorLayoutProps {
   header: ReactNode

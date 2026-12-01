@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
-import type { Vec3 } from '../../engine/coordinate-system'
+import { degToRad, getStanceSign, type Vec3 } from '../../engine/coordinate-system'
 import type { SimulationFrame } from '../../engine/motion-engine'
 
 interface HumanModelProps {
@@ -85,13 +85,19 @@ function JointSphere({ position, radius, color = '#14213D', ghost = false }: Joi
  * using hierarchical pivot groups nested under the board transform.
  */
 export function HumanModel({ frame, ghost = false }: HumanModelProps) {
-  const { boardKinematics, posture } = frame
+  const { boardKinematics, posture, stance } = frame
   const j = posture.jointsB
+  const s = getStanceSign(stance)
+  const torsoYawRad = s * degToRad(posture.angles.torsoYawDeg)
 
-  const torsoTransform = useMemo(
-    () => computeSegmentTransform(j.pelvis, j.shoulderCenter),
-    [j.pelvis, j.shoulderCenter]
-  )
+  const torsoTransform = useMemo(() => {
+    const base = computeSegmentTransform(j.pelvis, j.shoulderCenter)
+    const yawQuat = new THREE.Quaternion().setFromAxisAngle(UP_Y, torsoYawRad)
+    return {
+      ...base,
+      quaternion: base.quaternion.clone().multiply(yawQuat),
+    }
+  }, [j.pelvis, j.shoulderCenter, torsoYawRad])
 
   return (
     <group
@@ -140,8 +146,12 @@ export function HumanModel({ frame, ghost = false }: HumanModelProps) {
         )}
       </group>
 
-      {/* Head + goggles facing +Z_B */}
-      <group name="head-group" position={[j.head.x, j.head.y, j.head.z]}>
+      {/* Head + goggles facing +Z_B rotated with torsoYaw */}
+      <group
+        name="head-group"
+        position={[j.head.x, j.head.y, j.head.z]}
+        rotation={[0, torsoYawRad, 0]}
+      >
         <mesh castShadow={!ghost}>
           <sphereGeometry args={[0.095, 16, 16]} />
           <meshStandardMaterial

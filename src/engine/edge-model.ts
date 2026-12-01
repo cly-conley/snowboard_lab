@@ -1,4 +1,14 @@
-import { clamp, degToRad, radToDeg, type EdgeType, type RiderFacing } from './coordinate-system'
+import {
+  clamp,
+  degToRad,
+  deriveFacingFromYawRad,
+  radToDeg,
+  type EdgeType,
+  type RiderFacing,
+} from './coordinate-system'
+
+/** Board within ±15 deg of fall line (|cos(yaw)| < sin(15°)) is treated as fall-line transition zone. */
+const FALL_LINE_TRANSITION_COS = Math.sin(degToRad(15))
 
 export interface EdgeEvaluation {
   edgeType: EdgeType
@@ -10,12 +20,12 @@ export interface EdgeEvaluation {
   reportedEdgeAngleDeg: number
   /** Qualitative edge engagement factor 0..1 (illustrative) */
   engagementLevel: number
-  /** True if the engaged edge is the uphill edge (or flat base) */
+  /** True if the engaged edge is the uphill edge (or flat base / fall-line transition) */
   isUphillEdge: boolean
+  /** True when board points within ±15 deg of the fall line (edge transition zone) */
+  isFallLineTransition: boolean
   /** Structured warning code for UI/i18n layers */
   warningCode: 'downhill-edge' | null
-  /** Educational warning if downhill edge is engaged */
-  warning: string | null
 }
 
 /**
@@ -46,7 +56,8 @@ export function evaluateEdge(
   edgeType: EdgeType,
   edgeAngleDeg: number,
   facing: RiderFacing,
-  pitchNoseUpDeg: number
+  pitchNoseUpDeg: number,
+  yawRad?: number
 ): EdgeEvaluation {
   const requestedEdgeAngleDeg = edgeType === 'flat' ? 0 : clamp(edgeAngleDeg, 0, 45)
   const signedRollDeg = edgeToSignedRollDeg(edgeType, requestedEdgeAngleDeg)
@@ -63,13 +74,16 @@ export function evaluateEdge(
       ? 0
       : clamp(requestedEdgeAngleDeg / 28, 0, 1)
 
+  const isFallLineTransition =
+    yawRad !== undefined ? Math.abs(Math.cos(yawRad)) < FALL_LINE_TRANSITION_COS : false
+  const effectiveFacing = yawRad !== undefined ? deriveFacingFromYawRad(yawRad) : facing
+
   const isUphillEdge =
-    requestedEdgeAngleDeg < 2 ? true : isEngagedEdgeUphill(edgeType, facing)
+    isFallLineTransition || requestedEdgeAngleDeg < 2
+      ? true
+      : isEngagedEdgeUphill(edgeType, effectiveFacing)
 
   const warningCode = !isUphillEdge ? 'downhill-edge' : null
-  const warning = !isUphillEdge
-    ? `Downhill (${edgeType}) edge engaged while facing ${facing} — high edge-catch risk.`
-    : null
 
   return {
     edgeType: requestedEdgeAngleDeg === 0 ? 'flat' : edgeType,
@@ -78,7 +92,7 @@ export function evaluateEdge(
     reportedEdgeAngleDeg,
     engagementLevel,
     isUphillEdge,
+    isFallLineTransition,
     warningCode,
-    warning,
   }
 }

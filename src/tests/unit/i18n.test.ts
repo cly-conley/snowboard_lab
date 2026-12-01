@@ -39,7 +39,15 @@ describe('i18n Traditional Chinese translation coverage', () => {
 
   it('covers all UI sections, presets, comparison cases, and lessons in zh-TW', () => {
     expect(Object.keys(UI_STRINGS['zh-TW'])).toEqual(Object.keys(UI_STRINGS.en))
-    expect(Object.keys(HOME_MODULES_ZH)).toHaveLength(6)
+    expect(Object.keys(UI_STRINGS['zh-TW'].home)).toEqual(Object.keys(UI_STRINGS.en.home))
+    expect(Object.keys(UI_STRINGS['zh-TW'].lessons)).toEqual(Object.keys(UI_STRINGS.en.lessons))
+    expect(UI_STRINGS['zh-TW'].lessons.levelBeginner).not.toBe(UI_STRINGS.en.lessons.levelBeginner)
+    expect(UI_STRINGS['zh-TW'].lessons.levelIntermediate).not.toBe(
+      UI_STRINGS.en.lessons.levelIntermediate
+    )
+
+    expect(Object.keys(HOME_MODULES_ZH)).toHaveLength(8)
+    expect(HOME_MODULES_ZH['basic-turns']).toBeUndefined()
 
     for (const preset of MOTION_PRESETS) {
       expect(PRESETS_ZH[preset.id]).toBeDefined()
@@ -57,6 +65,11 @@ describe('i18n Traditional Chinese translation coverage', () => {
 
     for (const lesson of LESSONS) {
       expect(LESSONS_ZH[lesson.id]).toBeDefined()
+      expect(HOME_MODULES_ZH[lesson.id]).toBeDefined()
+      expect(HOME_MODULES_ZH[lesson.id].title).not.toBe(lesson.title)
+      expect(HOME_MODULES_ZH[lesson.id].summary).not.toBe(lesson.subtitle)
+      expect(HOME_MODULES_ZH[lesson.id].focus.length).toBeGreaterThan(0)
+
       const zh = localizeLesson(lesson, 'zh-TW')
       expect(zh.title).not.toBe(lesson.title)
       expect(zh.steps.length).toBe(lesson.steps.length)
@@ -82,6 +95,11 @@ describe('i18n Traditional Chinese translation coverage', () => {
       edgeAngle: 18,
     })
     expect(edgeCatchFrame.warningCodes).toContain('downhill-edge')
+    const enWarnings = getLocalizedFrameWarnings(edgeCatchFrame, 'en')
+    const expectedEn = 'Downhill (toe) edge engaged while facing downhill — high edge-catch risk.'
+    expect(enWarnings).toContain(expectedEn)
+    const edgeFeedback = evaluatePostureFeedback(edgeCatchFrame).find((f) => f.code === 'downhill-edge')
+    expect(edgeFeedback?.detail).toBe(expectedEn)
     const zhWarnings = getLocalizedFrameWarnings(edgeCatchFrame, 'zh-TW')
     expect(zhWarnings.some((w) => w.includes('卡刃'))).toBe(true)
   })

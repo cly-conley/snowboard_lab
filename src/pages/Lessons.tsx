@@ -3,7 +3,8 @@ import { Link, useParams } from 'react-router'
 import { ReadoutPanel } from '../components/controls/ReadoutPanel'
 import { LessonContent } from '../components/lessons/LessonContent'
 import { MotionTimeline } from '../components/simulator/MotionTimeline'
-import { SimulatorLayout, useIsDesktop } from '../components/simulator/SimulatorLayout'
+import { SimulatorLayout } from '../components/simulator/SimulatorLayout'
+import { useIsDesktop } from '../hooks/useIsDesktop'
 import { ThreeScene } from '../components/simulator/ThreeScene'
 import { ViewSelector } from '../components/simulator/ViewSelector'
 import { computeSimulationFrame } from '../engine/motion-engine'
@@ -11,22 +12,43 @@ import { localizeLesson } from '../i18n/content-zh'
 import { LESSONS, getLessonById } from '../lessons/lesson-registry'
 import {
   advancePlaybackTime,
-  computeLessonTrajectoryInSlope,
+  centerTrajectoryAtTime,
   evaluateLessonAtTime,
   getActiveLessonStep,
   getNextStepStart,
   getPrevStepStart,
+  integrateLessonTrajectory,
 } from '../lessons/timeline'
 import { useI18n } from '../store/language-store'
 import { useProgressStore } from '../store/progress-store'
 import { useSimulationStore } from '../store/simulation-store'
 import styles from './Lessons.module.css'
 
+const BEGINNER_LESSONS = LESSONS.filter((l) => l.level === 'beginner')
+const INTERMEDIATE_LESSONS = LESSONS.filter((l) => l.level === 'intermediate')
+
 export function Lessons() {
   const { lessonId } = useParams()
   const rawLesson = getLessonById(lessonId)
   const { language, t } = useI18n()
   const lesson = useMemo(() => localizeLesson(rawLesson, language), [rawLesson, language])
+
+  const lessonGroups = useMemo(
+    () =>
+      [
+        {
+          level: 'beginner' as const,
+          label: t.lessons.levelBeginner,
+          items: BEGINNER_LESSONS,
+        },
+        {
+          level: 'intermediate' as const,
+          label: t.lessons.levelIntermediate,
+          items: INTERMEDIATE_LESSONS,
+        },
+      ].filter((group) => group.items.length > 0),
+    [t.lessons.levelBeginner, t.lessons.levelIntermediate]
+  )
 
   const stance = useSimulationStore((s) => s.inputs.stance)
   const cameraView = useSimulationStore((s) => s.cameraView)
@@ -41,20 +63,24 @@ export function Lessons() {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches
   }, [])
 
+  const [prevLessonId, setPrevLessonId] = useState(lesson.id)
   const [isPlaying, setIsPlaying] = useState(false)
   const [speed, setSpeed] = useState<0.25 | 0.5 | 1>(() => (prefersReducedMotion ? 0.5 : 1))
   const [time, setTime] = useState(0)
+
+  if (prevLessonId !== lesson.id) {
+    setPrevLessonId(lesson.id)
+    setIsPlaying(false)
+    setTime(0)
+  }
 
   const timeRef = useRef(time)
   useEffect(() => {
     timeRef.current = time
   }, [time])
 
-  // Reset timeline when switching lessons & record visit
+  // Record lesson visit in progress store
   useEffect(() => {
-    setIsPlaying(false)
-    setTime(0)
-    timeRef.current = 0
     markLessonVisited(lesson.id)
   }, [lesson.id, markLessonVisited])
 
@@ -93,9 +119,13 @@ export function Lessons() {
   )
 
   const baseFrame = useMemo(() => computeSimulationFrame(lessonInputs), [lessonInputs])
+  const trajectorySamples = useMemo(
+    () => integrateLessonTrajectory(lesson, stance),
+    [lesson, stance]
+  )
   const lessonTrajectory = useMemo(
-    () => computeLessonTrajectoryInSlope(lesson, time, stance),
-    [lesson, time, stance]
+    () => centerTrajectoryAtTime(trajectorySamples, time),
+    [trajectorySamples, time]
   )
   const frame = useMemo(
     () => ({ ...baseFrame, trajectorySlope: lessonTrajectory }),
@@ -126,21 +156,48 @@ export function Lessons() {
   return (
     <div className={styles.page}>
       <nav className={styles.lessonTabs} aria-label={t.lessons.selectorAria}>
-        {LESSONS.map((rawL) => {
-          const l = localizeLesson(rawL, language)
-          const active = l.id === lesson.id
+        {lessonGroups.map((group) => {
+          const groupLabelId = `lesson-group-${group.level}`
           return (
-            <Link
-              key={l.id}
-              to={`/lessons/${l.id}`}
-              className={active ? styles.lessonTabActive : styles.lessonTab}
+            <div
+              key={group.level}
+              className={styles.lessonGroup}
+              role="group"
+              aria-labelledby={groupLabelId}
             >
-              <span className={styles.lessonNum}>
-                {`${t.lessons.tabPrefix}${l.number}${t.lessons.tabSuffix}`}
+              <span
+                id={groupLabelId}
+                className={
+                  group.level === 'intermediate'
+                    ? styles.lessonGroupLabelIntermediate
+                    : styles.lessonGroupLabel
+                }
+              >
+                {group.label}
               </span>
-              <span>{l.title}</span>
-              {l.priority && <span className="badge badge-orange">{t.lessons.priorityBadge}</span>}
-            </Link>
+              <div className={styles.lessonGroupList}>
+                {group.items.map((rawL) => {
+                  const l = localizeLesson(rawL, language)
+                  const active = l.id === lesson.id
+                  return (
+                    <Link
+                      key={l.id}
+                      to={`/lessons/${l.id}`}
+                      aria-current={active ? 'page' : undefined}
+                      className={active ? styles.lessonTabActive : styles.lessonTab}
+                    >
+                      <span className={styles.lessonNum}>
+                        {`${t.lessons.tabPrefix}${l.number}${t.lessons.tabSuffix}`}
+                      </span>
+                      <span>{l.title}</span>
+                      {l.priority && (
+                        <span className="badge badge-orange">{t.lessons.priorityBadge}</span>
+                      )}
+                    </Link>
+                  )
+                })}
+              </div>
+            </div>
           )
         })}
       </nav>

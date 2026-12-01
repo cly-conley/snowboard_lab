@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { computeSimulationFrame } from '../../engine/motion-engine'
+import { computeSimulationFrame, type FrameWarningCode } from '../../engine/motion-engine'
 import { evaluateEdge } from '../../engine/edge-model'
 import { SEGMENT_WEIGHTS } from '../../engine/posture-model'
 import { evaluatePressure, pressurePercentToColor } from '../../engine/pressure-model'
+import { formatWarningEn } from '../../engine/warning-messages'
 import { DEFAULT_SIMULATION_INPUTS } from '../../store/simulation-store'
 
 describe('pressure, edge, COM, and qualitative motion engine', () => {
@@ -20,11 +21,11 @@ describe('pressure, edge, COM, and qualitative motion engine', () => {
     expect(heel.signedRollDeg).toBe(-24)
     expect(heel.reportedEdgeAngleDeg).toBeCloseTo(24, 5)
     expect(heel.isUphillEdge).toBe(true)
-    expect(heel.warning).toBeNull()
+    expect(heel.warningCode).toBeNull()
 
     const downhillCatch = evaluateEdge('toe', 20, 'downhill', 0)
     expect(downhillCatch.isUphillEdge).toBe(false)
-    expect(downhillCatch.warning).toMatch(/Downhill/i)
+    expect(downhillCatch.warningCode).toBe('downhill-edge')
   })
 
   it('has segment COM weights summing exactly to 1.0', () => {
@@ -113,5 +114,62 @@ describe('pressure, edge, COM, and qualitative motion engine', () => {
     })
     expect(highEdge.edge.engagementLevel).toBeGreaterThan(lowEdge.edge.engagementLevel)
     expect(Math.abs(highEdge.movementDirection)).toBeGreaterThan(Math.abs(lowEdge.movementDirection))
+  })
+
+  it('formats distinct non-empty English warning messages for all FrameWarningCode values', () => {
+    const codes: FrameWarningCode[] = [
+      'downhill-edge',
+      'front-heavy-hips-back',
+      'rear-heavy-hips-forward',
+      'com-outside-support',
+      'pose-limited',
+    ]
+    const messages = codes.map((code) =>
+      formatWarningEn(code, { edgeType: 'toe', facing: 'downhill' })
+    )
+    for (const msg of messages) {
+      expect(msg.trim().length).toBeGreaterThan(0)
+    }
+    expect(new Set(messages).size).toBe(codes.length)
+  })
+
+  it('exempts downhill-edge warnings inside the ±15 deg fall-line transition zone', () => {
+    const fallLine = computeSimulationFrame({
+      ...DEFAULT_SIMULATION_INPUTS,
+      courseHeadingDeg: 90,
+      edgeType: 'toe',
+      edgeAngle: 12,
+    })
+    expect(fallLine.edge.isFallLineTransition).toBe(true)
+    expect(fallLine.edge.warningCode).toBeNull()
+    expect(fallLine.warningCodes).not.toContain('downhill-edge')
+
+    // Outside ±15 deg (e.g. 135 deg -> facing uphill -> heel edge is downhill)
+    const outsideTransition = computeSimulationFrame({
+      ...DEFAULT_SIMULATION_INPUTS,
+      courseHeadingDeg: 135,
+      edgeType: 'heel',
+      edgeAngle: 20,
+    })
+    expect(outsideTransition.edge.isFallLineTransition).toBe(false)
+    expect(outsideTransition.edge.warningCode).toBe('downhill-edge')
+  })
+
+  it('rotates shoulders symmetrically with torsoYaw across regular and goofy stances', () => {
+    const reg = computeSimulationFrame({
+      ...DEFAULT_SIMULATION_INPUTS,
+      stance: 'regular',
+      torsoYaw: 30,
+    })
+    const goofy = computeSimulationFrame({
+      ...DEFAULT_SIMULATION_INPUTS,
+      stance: 'goofy',
+      torsoYaw: 30,
+    })
+    expect(reg.joints.torsoYaw).toBe(30)
+    expect(goofy.joints.torsoYaw).toBe(30)
+    expect(reg.posture.jointsB.frontShoulder.z).toBeCloseTo(goofy.posture.jointsB.frontShoulder.z, 5)
+    expect(reg.posture.jointsB.frontShoulder.x).toBeCloseTo(-goofy.posture.jointsB.frontShoulder.x, 5)
+    expect(Math.abs(reg.posture.jointsB.frontShoulder.z)).toBeGreaterThan(0.05)
   })
 })

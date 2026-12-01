@@ -73,6 +73,12 @@ export function ReadoutPanel({ frame }: ReadoutPanelProps) {
         </div>
       </div>
 
+      {edge.isFallLineTransition && (
+        <p className={styles.transitionNotice} role="status">
+          {t.readout.fallLineTransitionNotice}
+        </p>
+      )}
+
       {localizedWarnings.length > 0 && (
         <ul className={styles.warnings} aria-label={t.readout.noticesAria}>
           {localizedWarnings.map((w) => (

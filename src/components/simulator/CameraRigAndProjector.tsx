@@ -30,7 +30,6 @@ export function CameraRigAndProjector({
 }: CameraRigAndProjectorProps) {
   const camRef = useRef<THREE.PerspectiveCamera>(null)
   const frameRef = useRef(frame)
-  frameRef.current = frame
 
   // Pre-allocated scratch math objects to avoid GC pressure inside useFrame
   const scratch = useMemo(() => createCameraProjectionScratch(), [])

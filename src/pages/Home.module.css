@@ -289,11 +289,6 @@
   font-weight: 600;
 }
 
-.upcomingNote {
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-}
-
 @media (min-width: 768px) {
   .hero {
     grid-template-columns: 1.25fr 1fr;
@@ -306,11 +301,15 @@
   }
 
   .roadmapTrack {
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(4, 1fr);
   }
 
   .roadmapConnector {
     display: block;
+  }
+
+  .roadmapStep:nth-child(4n) .roadmapConnector {
+    display: none;
   }
 
   .modulesGrid {

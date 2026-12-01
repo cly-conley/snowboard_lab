@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { COMPARISON_CASES } from '../data/comparison-cases'
 import { HOME_MODULES_ZH } from '../i18n/ui'
 import { LESSONS } from '../lessons/lesson-registry'
+import type { LessonLevel } from '../lessons/lesson-types'
 import { useI18n } from '../store/language-store'
 import { useProgressStore } from '../store/progress-store'
 import styles from './Home.module.css'
@@ -9,68 +10,24 @@ import styles from './Home.module.css'
 interface ModuleCardData {
   id: string
   number: number
+  level: LessonLevel
   title: string
   summary: string
   focus: string[]
-  status: 'available' | 'priority' | 'upcoming'
-  to?: string
+  status: 'available' | 'priority'
+  to: string
 }
 
-const LEARNING_MODULES: ModuleCardData[] = [
-  {
-    id: 'basic-stance',
-    number: 1,
-    title: 'Basic Stance',
-    summary: 'Build a balanced athletic stance over the center of the board in Regular or Goofy.',
-    focus: ['Knee flexion', 'Centered hips', 'Upper body alignment'],
-    status: 'available',
-    to: '/lessons/basic-stance',
-  },
-  {
-    id: 'heel-edge',
-    number: 2,
-    title: 'Heel Edge Control',
-    summary: 'Engage the uphill heel edge, coordinate ankles and knees, and control braking sideslip.',
-    focus: ['Heel edge angle', 'Ankle/knee flex', 'Controlled sideslip'],
-    status: 'available',
-    to: '/lessons/heel-edge',
-  },
-  {
-    id: 'toe-edge',
-    number: 3,
-    title: 'Toe Edge Control',
-    summary: 'Press shins gently into boot tongues while aligning hips over the uphill toe edge.',
-    focus: ['Toe edge angle', 'Shin pressure', 'Hip alignment'],
-    status: 'available',
-    to: '/lessons/toe-edge',
-  },
-  {
-    id: 'heel-falling-leaf',
-    number: 4,
-    title: 'Heel-side Falling Leaf',
-    summary: 'Traverse across the slope in both directions on the heel edge using steering and pressure cues.',
-    focus: ['Traverse initiation', 'Direction reversal', 'Edge hold'],
-    status: 'priority',
-    to: '/lessons/heel-falling-leaf',
-  },
-  {
-    id: 'toe-falling-leaf',
-    number: 5,
-    title: 'Toe-side Falling Leaf',
-    summary: 'Link controlled toe-edge traverses while managing balance and uphill-facing visibility.',
-    focus: ['Toe-edge traverse', 'Boot tongue contact', 'Look downhill'],
-    status: 'available',
-    to: '/lessons/toe-falling-leaf',
-  },
-  {
-    id: 'basic-turns',
-    number: 6,
-    title: 'Basic Turns',
-    summary: 'Connect heel-edge and toe-edge traverses across the fall line in linked turns.',
-    focus: ['Edge transition', 'Flat-base release', 'Turn shape'],
-    status: 'upcoming',
-  },
-]
+const LEARNING_MODULES: ModuleCardData[] = LESSONS.map((lesson): ModuleCardData => ({
+  id: lesson.id,
+  number: lesson.number,
+  level: lesson.level,
+  title: lesson.title,
+  summary: lesson.subtitle,
+  focus: lesson.focus,
+  status: lesson.priority ? 'priority' : 'available',
+  to: `/lessons/${lesson.id}`,
+}))
 
 const ACTIVE_LESSON_IDS = LESSONS.map((l) => l.id)
 
@@ -256,13 +213,13 @@ export function Home() {
               <article key={mod.id} className={styles.moduleCard}>
                 <div className={styles.moduleTop}>
                   <span className={styles.moduleIndex}>
-                    {t.home.moduleLabelPrefix} {mod.number}
+                    {t.home.moduleLabelPrefix} {mod.number} ·{' '}
+                    {mod.level === 'intermediate'
+                      ? t.lessons.levelIntermediate
+                      : t.lessons.levelBeginner}
                   </span>
                   {mod.status === 'priority' && (
                     <span className="badge badge-orange">{t.home.badgeCoreMilestone}</span>
-                  )}
-                  {mod.status === 'upcoming' && (
-                    <span className="badge badge-neutral">{t.home.badgeLaterRelease}</span>
                   )}
                   {mod.status === 'available' && isVisited && (
                     <span className="badge badge-good">{t.home.badgeVisited}</span>
@@ -279,19 +236,13 @@ export function Home() {
                 </ul>
 
                 <div className={styles.moduleFooter}>
-                  {mod.to ? (
-                    <>
-                      <Link to={mod.to} className={styles.moduleLink}>
-                        {t.home.launchLesson}
-                      </Link>
-                      {checkedCount > 0 && (
-                        <span className={styles.checkedNote}>
-                          {checkedCount} {t.home.checkedCountSuffix}
-                        </span>
-                      )}
-                    </>
-                  ) : (
-                    <span className={styles.upcomingNote}>{t.home.plannedNote}</span>
+                  <Link to={mod.to} className={styles.moduleLink}>
+                    {t.home.launchLesson}
+                  </Link>
+                  {checkedCount > 0 && (
+                    <span className={styles.checkedNote}>
+                      {checkedCount} {t.home.checkedCountSuffix}
+                    </span>
                   )}
                 </div>
               </article>

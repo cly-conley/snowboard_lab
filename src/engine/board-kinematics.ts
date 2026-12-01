@@ -5,7 +5,9 @@ import {
   DEFAULT_SLOPE_ANGLE_DEG,
   DEFAULT_STANCE_WIDTH_M,
   boardPointToSlope,
+  courseHeadingDegToBoardYawRad,
   degToRad,
+  deriveFacingFromYawRad,
   getBindingXPositions,
   getBoardSlopeQuaternion,
   getSlopeToWorldQuaternion,
@@ -20,6 +22,7 @@ import {
 export interface BoardKinematicsResult {
   yawRad: number
   yawDeg: number
+  effectiveFacing: RiderFacing
   pitchDeg: number
   rollDeg: number
   worldRollDeg: number
@@ -43,6 +46,7 @@ export function computeBoardKinematics(params: {
   stance: Stance
   facing: RiderFacing
   headingDeg: number
+  courseHeadingDeg?: number
   pitchNoseUpDeg: number
   signedRollDeg: number
   slopeAngleDeg?: number
@@ -51,12 +55,18 @@ export function computeBoardKinematics(params: {
     stance,
     facing,
     headingDeg,
+    courseHeadingDeg,
     pitchNoseUpDeg,
     signedRollDeg,
     slopeAngleDeg = DEFAULT_SLOPE_ANGLE_DEG,
   } = params
 
-  const yawRad = headingDegToBoardYawRad(headingDeg, stance, facing)
+  const yawRad =
+    courseHeadingDeg !== undefined
+      ? courseHeadingDegToBoardYawRad(courseHeadingDeg, stance)
+      : headingDegToBoardYawRad(headingDeg, stance, facing)
+  const effectiveFacing =
+    courseHeadingDeg !== undefined ? deriveFacingFromYawRad(yawRad) : facing
   const boardSlopeQuat = getBoardSlopeQuaternion(yawRad, pitchNoseUpDeg, signedRollDeg, stance)
 
   // Raise board center along +Y_S so the engaged edge touches snow surface (y_S = 0)
@@ -102,6 +112,7 @@ export function computeBoardKinematics(params: {
   return {
     yawRad,
     yawDeg: radToDeg(yawRad),
+    effectiveFacing,
     pitchDeg: pitchNoseUpDeg,
     rollDeg: signedRollDeg,
     worldRollDeg: radToDeg(worldEuler.x),

@@ -3,10 +3,12 @@ import type { Lesson } from '../lesson-types'
 export const basicStanceLesson: Lesson = {
   id: 'basic-stance',
   number: 1,
+  level: 'beginner',
   title: 'Basic Stance',
   subtitle: 'Neutral athletic posture, foot alignment, and centered balance.',
   description:
     'Learn how to stand over the center of your snowboard in either Regular or Goofy stance with relaxed knees, stacked hips, and level shoulders.',
+  focus: ['Knee flexion', 'Centered hips', 'Upper body alignment'],
   objectives: [
     'Distinguish Regular (left foot forward) and Goofy (right foot forward) stances.',
     'Maintain soft, athletic knee and ankle flexion rather than locking your legs straight.',

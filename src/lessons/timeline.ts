@@ -1,4 +1,13 @@
-import { clamp, type SimulationInputs, type Stance, type Vec3 } from '../engine/coordinate-system'
+import {
+  clamp,
+  courseHeadingDegToBoardYawRad,
+  deriveFacingFromYawRad,
+  facingHeadingToCourseHeadingDeg,
+  type SimulationInputs,
+  type Stance,
+  type Vec3,
+} from '../engine/coordinate-system'
+import { edgeToSignedRollDeg } from '../engine/edge-model'
 import { computeSimulationFrame } from '../engine/motion-engine'
 import { DEFAULT_SIMULATION_INPUTS } from '../store/simulation-store'
 import type { Keyframe, Lesson, LessonStep } from './lesson-types'
@@ -13,7 +22,6 @@ function lerp(a: number, b: number, t: number): number {
 }
 
 const NUMERIC_KEYS = [
-  'edgeAngle',
   'frontFootPressure',
   'hipForeAft',
   'hipToeHeel',
@@ -36,6 +44,11 @@ function resolveKeyframes(
     .sort((a, b) => a.t - b.t)
     .map((kf) => {
       acc = { ...acc, ...kf.inputs, stance }
+      if (acc.courseHeadingDeg !== undefined) {
+        acc.facing = deriveFacingFromYawRad(
+          courseHeadingDegToBoardYawRad(acc.courseHeadingDeg, stance)
+        )
+      }
       return {
         t: kf.t,
         easing: kf.easing ?? 'smooth',
@@ -88,11 +101,42 @@ export function evaluateLessonAtTime(
     out[key] = lerp(prev.resolved[key], next.resolved[key], u)
   }
   out.frontFootPressure = Math.round(out.frontFootPressure)
+  out.torsoYaw = lerp(prev.resolved.torsoYaw ?? 0, next.resolved.torsoYaw ?? 0, u)
 
-  // Discrete switches flip when crossing midpoint unless unchanged
-  if (u >= 0.5) {
+  // Signed edge-angle interpolation: smoothly passes through flat (0 deg) across Heel <-> Toe transitions
+  const prevSignedEdge = edgeToSignedRollDeg(prev.resolved.edgeType, prev.resolved.edgeAngle)
+  const nextSignedEdge = edgeToSignedRollDeg(next.resolved.edgeType, next.resolved.edgeAngle)
+  const signedEdge = lerp(prevSignedEdge, nextSignedEdge, u)
+  if (Math.abs(signedEdge) < 0.5) {
+    out.edgeType = 'flat'
+    out.edgeAngle = 0
+  } else if (signedEdge > 0) {
+    out.edgeType = 'toe'
+    out.edgeAngle = signedEdge
+  } else {
+    out.edgeType = 'heel'
+    out.edgeAngle = -signedEdge
+  }
+
+  // Continuous courseHeadingDeg interpolation when either adjacent keyframe specifies it
+  if (
+    prev.resolved.courseHeadingDeg !== undefined ||
+    next.resolved.courseHeadingDeg !== undefined
+  ) {
+    const prevCourse =
+      prev.resolved.courseHeadingDeg ??
+      facingHeadingToCourseHeadingDeg(prev.resolved.facing, prev.resolved.heading)
+    const nextCourse =
+      next.resolved.courseHeadingDeg ??
+      facingHeadingToCourseHeadingDeg(next.resolved.facing, next.resolved.heading)
+    const courseHeadingDeg = lerp(prevCourse, nextCourse, u)
+    out.courseHeadingDeg = courseHeadingDeg
+    out.facing = deriveFacingFromYawRad(courseHeadingDegToBoardYawRad(courseHeadingDeg, stance))
+  } else if (u >= 0.5) {
     out.facing = next.resolved.facing
-    out.edgeType = next.resolved.edgeType
+  }
+
+  if (u >= 0.5) {
     out.autoBalance = next.resolved.autoBalance
   }
 
@@ -145,19 +189,22 @@ export function advancePlaybackTime(
   return { nextTime: Math.max(0, raw), reachedEnd: false }
 }
 
+export interface TrajectorySample {
+  t: number
+  pos: Vec3
+}
+
 /**
- * Integrates the qualitative slope velocity across the full lesson timeline
- * and translates points into a rider-centered coordinate frame (rider at x=0, z=0)
- * so the Top View displays the complete traverse/falling-leaf path without leaving frame.
+ * Integrates the qualitative slope velocity across the full lesson timeline.
+ * Expensive part (calls computeSimulationFrame per step); memoize per (lesson, stance).
  */
-export function computeLessonTrajectoryInSlope(
+export function integrateLessonTrajectory(
   lesson: Lesson,
-  timeSec: number,
   stance: Stance,
   stepSec = 0.25
-): Vec3[] {
+): TrajectorySample[] {
   const duration = Math.max(stepSec, lesson.animation.duration)
-  const samples: Array<{ t: number; pos: Vec3 }> = []
+  const samples: TrajectorySample[] = []
   let x = 0
   let z = 0
 
@@ -176,6 +223,19 @@ export function computeLessonTrajectoryInSlope(
     }
   }
 
+  return samples
+}
+
+/**
+ * Translates integrated trajectory samples into a rider-centered coordinate frame
+ * (rider at x=0, z=0) at playback time `timeSec`.
+ */
+export function centerTrajectoryAtTime(
+  samples: TrajectorySample[],
+  timeSec: number
+): Vec3[] {
+  if (samples.length === 0) return []
+  const duration = samples[samples.length - 1].t
   const clampedT = clamp(timeSec, 0, duration)
   let riderX = samples[samples.length - 1].pos.x
   let riderZ = samples[samples.length - 1].pos.z
@@ -196,4 +256,18 @@ export function computeLessonTrajectoryInSlope(
     y: 0.015,
     z: pos.z - riderZ,
   }))
+}
+
+/**
+ * Integrates the qualitative slope velocity across the full lesson timeline
+ * and translates points into a rider-centered coordinate frame (rider at x=0, z=0)
+ * so the Top View displays the complete traverse/falling-leaf path without leaving frame.
+ */
+export function computeLessonTrajectoryInSlope(
+  lesson: Lesson,
+  timeSec: number,
+  stance: Stance,
+  stepSec = 0.25
+): Vec3[] {
+  return centerTrajectoryAtTime(integrateLessonTrajectory(lesson, stance, stepSec), timeSec)
 }

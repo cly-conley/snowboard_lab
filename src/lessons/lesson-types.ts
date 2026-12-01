@@ -26,13 +26,17 @@ export interface LessonMistake {
   correction: string
 }
 
+export type LessonLevel = 'beginner' | 'intermediate'
+
 export interface Lesson {
   id: string
   number: number
+  level: LessonLevel
   title: string
   priority?: boolean
   subtitle: string
   description: string
+  focus: string[]
   objectives: string[]
   steps: LessonStep[]
   keyIndicators: LessonIndicator[]

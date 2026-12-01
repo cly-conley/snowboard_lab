@@ -6,6 +6,31 @@
 
 .lessonTabs {
   display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.lessonGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.lessonGroupLabel,
+.lessonGroupLabelIntermediate {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.lessonGroupLabelIntermediate {
+  color: var(--accent-blue);
+}
+
+.lessonGroupList {
+  display: flex;
   flex-wrap: wrap;
   gap: 0.45rem;
 }

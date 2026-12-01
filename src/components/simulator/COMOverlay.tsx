@@ -58,8 +58,11 @@ export function COMOverlay({ frame, ref }: COMOverlayProps) {
         offsetLineRef.current.setAttribute('y2', comProj.y.toFixed(1))
       }
       if (labelGroupRef.current) {
-        const lx = Math.min(Math.max(com.x + 12, 8), Math.max(pts.width - 108, 8))
-        const ly = Math.min(Math.max(com.y - 12, 16), Math.max(pts.height - 20, 16))
+        const rawLx =
+          pts.view === 'top' ? Math.max(com.x, boardCenter.x) + 46 : com.x + 12
+        const rawLy = pts.view === 'top' ? com.y - 10 : com.y - 12
+        const lx = Math.min(Math.max(rawLx, 8), Math.max(pts.width - 108, 8))
+        const ly = Math.min(Math.max(rawLy, 16), Math.max(pts.height - 20, 16))
         labelGroupRef.current.setAttribute('transform', `translate(${lx.toFixed(1)}, ${ly.toFixed(1)})`)
       }
       if (kneeFrontRef.current) {

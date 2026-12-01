@@ -5,35 +5,9 @@ import type { CameraViewMode, SingleCameraView } from '../../engine/coordinate-s
 import type { SimulationFrame } from '../../engine/motion-engine'
 import { CameraView } from './CameraView'
 import styles from './ThreeScene.module.css'
+import { checkWebGLSupport } from './webgl-support'
 
-let cachedWebGLSupport: boolean | null = null
 let cachedWebGLFailed = false
-
-export function checkWebGLSupport(): boolean {
-  if (typeof window === 'undefined' || typeof document === 'undefined') return false
-  if (cachedWebGLSupport !== null) return cachedWebGLSupport
-  try {
-    const canvas = document.createElement('canvas')
-    const opts: WebGLContextAttributes = { failIfMajorPerformanceCaveat: false }
-    const gl =
-      (canvas.getContext('webgl2', opts) as WebGL2RenderingContext | null) ||
-      (canvas.getContext('webgl', opts) as WebGLRenderingContext | null) ||
-      (canvas.getContext('experimental-webgl', opts) as WebGLRenderingContext | null)
-
-    if (!gl) {
-      cachedWebGLSupport = false
-      return false
-    }
-
-    const loseExt = gl.getExtension('WEBGL_lose_context')
-    loseExt?.loseContext()
-    cachedWebGLSupport = true
-    return true
-  } catch {
-    cachedWebGLSupport = false
-    return false
-  }
-}
 
 interface ErrorBoundaryProps {
   children: ReactNode
@@ -122,8 +96,9 @@ export function ThreeScene({
   comparisonPanes,
 }: ThreeSceneProps) {
   const [containerEl, setContainerEl] = useState<HTMLDivElement | null>(null)
+  const [hasWebGL] = useState(() => checkWebGLSupport())
   const [webglFailed, setWebglFailed] = useState(cachedWebGLFailed)
-  const webglSupported = useMemo(() => checkWebGLSupport(), []) && !webglFailed
+  const webglSupported = hasWebGL && !webglFailed
 
   const markWebGLFailed = (failed: boolean) => {
     cachedWebGLFailed = failed

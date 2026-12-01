@@ -83,6 +83,7 @@ export interface PostureResult {
   angles: {
     hipFlexionDeg: number
     torsoLeanDeg: number
+    torsoYawDeg: number
     frontKneeFlexionDeg: number
     rearKneeFlexionDeg: number
     frontAnkleFlexionDeg: number
@@ -161,6 +162,7 @@ export function computePosture(params: {
   autoBalance: boolean
   kneeFlexion: number
   torsoLeanDeg: number
+  torsoYawDeg?: number
   boardSlopeQuat: THREE.Quaternion
   boardCenterInSlope: Vec3
   slopeAngleDeg?: number
@@ -174,6 +176,7 @@ export function computePosture(params: {
     autoBalance,
     kneeFlexion,
     torsoLeanDeg,
+    torsoYawDeg = 0,
     boardSlopeQuat,
     boardCenterInSlope,
     slopeAngleDeg = DEFAULT_SLOPE_ANGLE_DEG,
@@ -231,14 +234,22 @@ export function computePosture(params: {
   const shoulderCenterV = pelvisV.clone().addScaledVector(torsoDir, D.torsoLength)
   const headV = shoulderCenterV.clone().addScaledVector(torsoDir, D.neckHeadOffset)
 
-  // Shoulders & relaxed arms slightly open over nose/tail for snowboard balance silhouette
-  const frontShoulderV = shoulderCenterV.clone().add(new THREE.Vector3(s * D.shoulderHalfWidth, 0, 0))
-  const rearShoulderV = shoulderCenterV.clone().add(new THREE.Vector3(-s * D.shoulderHalfWidth, 0, 0))
+  // Shoulders & relaxed arms rotated by torsoYawDeg (+ turns chest/shoulders toward nose)
+  const clampedTorsoYawDeg = clamp(torsoYawDeg, -45, 45)
+  const torsoYawQuat = new THREE.Quaternion().setFromAxisAngle(
+    torsoDir,
+    s * degToRad(clampedTorsoYawDeg)
+  )
+  const rotUpper = (offset: THREE.Vector3) =>
+    shoulderCenterV.clone().add(offset.applyQuaternion(torsoYawQuat))
 
-  const frontElbowV = frontShoulderV.clone().add(new THREE.Vector3(s * 0.13, -0.22, 0.08))
-  const rearElbowV = rearShoulderV.clone().add(new THREE.Vector3(-s * 0.13, -0.22, 0.06))
-  const frontWristV = frontElbowV.clone().add(new THREE.Vector3(s * 0.11, -0.17, 0.14))
-  const rearWristV = rearElbowV.clone().add(new THREE.Vector3(-s * 0.11, -0.17, 0.12))
+  const frontShoulderV = rotUpper(new THREE.Vector3(s * D.shoulderHalfWidth, 0, 0))
+  const rearShoulderV = rotUpper(new THREE.Vector3(-s * D.shoulderHalfWidth, 0, 0))
+
+  const frontElbowV = rotUpper(new THREE.Vector3(s * (D.shoulderHalfWidth + 0.13), -0.22, 0.08))
+  const rearElbowV = rotUpper(new THREE.Vector3(-s * (D.shoulderHalfWidth + 0.13), -0.22, 0.06))
+  const frontWristV = rotUpper(new THREE.Vector3(s * (D.shoulderHalfWidth + 0.24), -0.39, 0.22))
+  const rearWristV = rotUpper(new THREE.Vector3(-s * (D.shoulderHalfWidth + 0.24), -0.39, 0.18))
 
   // Segment-weighted COM in Board frame (Winter 2009 fractions)
   const trunkCom = pelvisV.clone().lerp(shoulderCenterV, 0.45)
@@ -360,6 +371,7 @@ export function computePosture(params: {
     angles: {
       hipFlexionDeg,
       torsoLeanDeg: clamp(torsoLeanDeg, -25, 35),
+      torsoYawDeg: clampedTorsoYawDeg,
       frontKneeFlexionDeg,
       rearKneeFlexionDeg,
       frontAnkleFlexionDeg,

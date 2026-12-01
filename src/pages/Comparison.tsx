@@ -26,11 +26,13 @@ export function Comparison() {
     return localizeComparisonCase(found, language)
   }, [caseId, language])
 
-  useEffect(() => {
-    setCameraView(activeCase.recommendedView)
+  const handleSelectCase = (nextId: string) => {
+    const nextCase = COMPARISON_CASES.find((c) => c.id === nextId) ?? COMPARISON_CASES[0]
+    setCaseId(nextCase.id)
+    setCameraView(nextCase.recommendedView)
     setAnimateShift(false)
     setAnimTime(0)
-  }, [activeCase.id, activeCase.recommendedView])
+  }
 
   useEffect(() => {
     if (!animateShift || !activeCase.animatedIncorrectKeyframes) return
@@ -161,7 +163,7 @@ export function Comparison() {
               type="button"
               className={c.id === activeCase.id ? styles.caseTabActive : styles.caseTab}
               aria-pressed={c.id === activeCase.id}
-              onClick={() => setCaseId(c.id)}
+              onClick={() => handleSelectCase(c.id)}
             >
               {c.title}
             </button>

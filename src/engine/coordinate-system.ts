@@ -66,6 +66,7 @@ export interface SnowboardState {
   joints: {
     hipFlexion: number
     torsoLean: number
+    torsoYaw: number
     frontKneeFlexion: number
     rearKneeFlexion: number
     frontAnkleFlexion: number
@@ -103,8 +104,16 @@ export interface SimulationInputs {
   kneeFlexion: number
   /** Torso inclination toward toe (+) / heel (-), in degrees (-25..+35) */
   torsoLean: number
+  /** Upper-body yaw rotation toward nose (+) / tail (-), in degrees (-45..+45, default 0) */
+  torsoYaw?: number
   /** Snowboard heading in degrees (-75..+75): positive rotates nose toward downhill */
   heading: number
+  /**
+   * Optional continuous stance-independent course heading in degrees.
+   * 0 = facing downhill across-slope, +90 = nose straight down fall line, +180 = facing uphill across-slope.
+   * When provided, overrides (facing, heading) for smooth multi-turn yaw across the fall line.
+   */
+  courseHeadingDeg?: number
   /** Board nose-up pitch relative to slope in degrees (-15..+15, default 0) */
   pitch: number
 }
@@ -172,6 +181,29 @@ export function boardYawRadToHeadingDeg(
   let rawDeg = radToDeg((baseYaw - yawRad) / (s * f))
   rawDeg = ((((rawDeg + 180) % 360) + 360) % 360) - 180
   return rawDeg
+}
+
+/**
+ * Convert continuous stance-independent course heading (deg) to board yaw around +Y_S (rad).
+ * 0 deg = facing downhill across-slope, +90 deg = nose down fall line, +180 deg = facing uphill across-slope.
+ */
+export function courseHeadingDegToBoardYawRad(courseHeadingDeg: number, stance: Stance): number {
+  return -getStanceSign(stance) * degToRad(courseHeadingDeg)
+}
+
+/**
+ * Convert legacy (facing, heading) into equivalent continuous courseHeadingDeg.
+ */
+export function facingHeadingToCourseHeadingDeg(
+  facing: RiderFacing,
+  headingDeg: number
+): number {
+  return facing === 'downhill' ? headingDeg : 180 - headingDeg
+}
+
+/** Derive RiderFacing from board yaw angle (cos(yaw) >= 0 means rider faces downhill). */
+export function deriveFacingFromYawRad(yawRad: number): RiderFacing {
+  return Math.cos(yawRad) >= 0 ? 'downhill' : 'uphill'
 }
 
 /** Quaternion rotating Slope frame (S) into World frame (W): R_x(+slopeAngle). */

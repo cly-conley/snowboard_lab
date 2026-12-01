@@ -8,6 +8,7 @@ import styles from './CameraView.module.css'
 import { Fallback2DScene } from './Fallback2DScene'
 import { OverlayLayer } from './OverlayLayer'
 import { SceneContent } from './SceneContent'
+import { TrajectoryMinimap } from './TrajectoryMinimap'
 import type { OverlayUpdater } from './overlay-types'
 
 interface CameraViewProps {
@@ -109,6 +110,8 @@ export function CameraView({
           pressureRef={pressureRef}
           edgeRef={edgeRef}
         />
+
+        <TrajectoryMinimap frame={frame} view={view} />
       </div>
     </div>
   )

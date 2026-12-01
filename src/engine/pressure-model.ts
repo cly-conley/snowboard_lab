@@ -10,7 +10,6 @@ export interface PressureEvaluation {
   frontIntensity: number
   rearIntensity: number
   hintCode: PressureHintCode | null
-  consistencyHint: string | null
 }
 
 /**
@@ -52,15 +51,10 @@ export function evaluatePressure(
   const rearFootPressure = 100 - frontFootPressure
 
   let hintCode: PressureHintCode | null = null
-  let consistencyHint: string | null = null
   if (frontFootPressure >= 72 && hipForeAft <= -0.35) {
     hintCode = 'front-heavy-hips-back'
-    consistencyHint =
-      'Illustrative mismatch: front pressure is high while hips are shifted toward the tail.'
   } else if (frontFootPressure <= 28 && hipForeAft >= 0.35) {
     hintCode = 'rear-heavy-hips-forward'
-    consistencyHint =
-      'Illustrative mismatch: rear pressure is high while hips are shifted toward the nose.'
   }
 
   return {
@@ -71,6 +65,5 @@ export function evaluatePressure(
     frontIntensity: frontFootPressure / 100,
     rearIntensity: rearFootPressure / 100,
     hintCode,
-    consistencyHint,
   }
 }

@@ -203,6 +203,17 @@ export function ControlsPanel({
         />
 
         <ParamSlider
+          label={t.controls.torsoYawLabel}
+          value={inputs.torsoYaw ?? 0}
+          min={-45}
+          max={45}
+          step={1}
+          displayValue={`${(inputs.torsoYaw ?? 0) > 0 ? '+' : ''}${inputs.torsoYaw ?? 0}°`}
+          helperText={t.controls.torsoYawHelper}
+          onChange={(v) => onSetInput('torsoYaw', v)}
+        />
+
+        <ParamSlider
           label={t.controls.headingLabel}
           value={inputs.heading}
           min={-75}

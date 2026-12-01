@@ -3,10 +3,12 @@ import type { Lesson } from '../lesson-types'
 export const toeEdgeLesson: Lesson = {
   id: 'toe-edge',
   number: 3,
+  level: 'beginner',
   title: 'Toe Edge Control',
   subtitle: 'Engaging the uphill toe edge using shin pressure and aligned hips.',
   description:
     'Learn how facing uphill and pressing your shins gently into the boot tongues engages the toe edge for stable sideslipping and braking.',
+  focus: ['Toe edge angle', 'Shin pressure', 'Hip alignment'],
   objectives: [
     'Engage the uphill toe edge while facing uphill.',
     'Press shins evenly against both boot tongues rather than rising onto tip-toes.',

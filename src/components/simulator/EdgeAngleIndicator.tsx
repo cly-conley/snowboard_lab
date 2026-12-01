@@ -63,20 +63,39 @@ export function EdgeAngleIndicator({ frame, view, ref }: EdgeAngleIndicatorProps
         fallLineRef.current.setAttribute('y2', downhillRefEnd.y.toFixed(1))
       }
       if (noseTagRef.current) {
-        const nx = Math.min(Math.max(nose.x - 18, 6), Math.max(pts.width - 48, 6))
-        const ny = Math.min(Math.max(nose.y - 12, 16), Math.max(pts.height - 16, 16))
+        let targetX = nose.x - 18
+        let targetY = nose.y - 12
+        if (pts.view === 'top') {
+          const dx = nose.x - boardCenter.x
+          const dy = nose.y - boardCenter.y
+          const len = Math.hypot(dx, dy)
+          if (len > 1e-3) {
+            targetX = nose.x + (dx / len) * 18 - 20
+            targetY = nose.y + (dy / len) * 18 + 3
+          }
+        }
+        const nx = Math.min(Math.max(targetX, 6), Math.max(pts.width - 48, 6))
+        const ny = Math.min(Math.max(targetY, 16), Math.max(pts.height - 16, 16))
         noseTagRef.current.setAttribute('transform', `translate(${nx.toFixed(1)}, ${ny.toFixed(1)})`)
       }
       if (edgeBadgeRef.current) {
-        const bx = Math.min(Math.max(boardCenter.x - 42, 8), Math.max(pts.width - 92, 8))
-        const by = Math.min(Math.max(boardCenter.y + 42, 24), Math.max(pts.height - 16, 24))
+        const badgeW = frame.edge.isFallLineTransition ? 108 : 86
+        const bx =
+          pts.view === 'top'
+            ? 12
+            : Math.min(Math.max(boardCenter.x - badgeW / 2, 8), Math.max(pts.width - (badgeW + 8), 8))
+        const by =
+          pts.view === 'top'
+            ? 20
+            : Math.min(Math.max(boardCenter.y + 42, 24), Math.max(pts.height - 16, 24))
         edgeBadgeRef.current.setAttribute('transform', `translate(${bx.toFixed(1)}, ${by.toFixed(1)})`)
       }
     },
   }))
 
-  const edgeLabel =
-    frame.edgeType === 'flat'
+  const edgeLabel = frame.edge.isFallLineTransition
+    ? `${t.camera.svg.transitionShort} ${frame.edgeAngle.toFixed(0)}°`
+    : frame.edgeType === 'flat'
       ? `${t.camera.svg.flatShort} 0°`
       : `${frame.edgeType === 'heel' ? t.camera.svg.heelShort : t.camera.svg.toeShort} ${frame.edgeAngle.toFixed(0)}°`
 
@@ -148,7 +167,7 @@ export function EdgeAngleIndicator({ frame, view, ref }: EdgeAngleIndicatorProps
         <rect
           x="0"
           y="-11"
-          width="84"
+          width={frame.edge.isFallLineTransition ? 108 : 86}
           height="20"
           rx="4"
           fill="rgba(255,255,255,0.92)"

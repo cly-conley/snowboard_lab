@@ -20,16 +20,9 @@ export const DEFAULT_SIMULATION_INPUTS: SimulationInputs = {
   autoBalance: true,
   kneeFlexion: 0.48,
   torsoLean: 5,
+  torsoYaw: 0,
   heading: 0,
   pitch: 0,
-}
-
-export interface PlaybackState {
-  isPlaying: boolean
-  speed: 0.25 | 0.5 | 1
-  time: number
-  duration: number
-  loop: boolean
 }
 
 export interface SimulationStoreState {
@@ -37,7 +30,6 @@ export interface SimulationStoreState {
   cameraView: CameraViewMode
   mobileSingleView: SingleCameraView
   activePresetId: string | null
-  playback: PlaybackState
 
   setInput: <K extends keyof SimulationInputs>(key: K, value: SimulationInputs[K]) => void
   setInputs: (partial: Partial<SimulationInputs>, presetId?: string | null) => void
@@ -46,9 +38,6 @@ export interface SimulationStoreState {
   setStance: (stance: Stance) => void
   setCameraView: (view: CameraViewMode) => void
   reset: () => void
-
-  setPlayback: (partial: Partial<PlaybackState>) => void
-  setPlaybackTime: (time: number) => void
 }
 
 function sanitizeInputs(next: SimulationInputs): SimulationInputs {
@@ -63,6 +52,7 @@ function sanitizeInputs(next: SimulationInputs): SimulationInputs {
     hipToeHeel: clamp(next.hipToeHeel, -1, 1),
     kneeFlexion: clamp(next.kneeFlexion, 0, 1),
     torsoLean: clamp(next.torsoLean, -25, 35),
+    torsoYaw: clamp(next.torsoYaw ?? 0, -45, 45),
     heading: clamp(next.heading, -75, 75),
     pitch: clamp(next.pitch, -15, 15),
   }
@@ -73,13 +63,6 @@ export const useSimulationStore = create<SimulationStoreState>((set) => ({
   cameraView: 'three',
   mobileSingleView: 'front',
   activePresetId: null,
-  playback: {
-    isPlaying: false,
-    speed: 1,
-    time: 0,
-    duration: 12,
-    loop: true,
-  },
 
   setInput: (key, value) =>
     set((state) => {
@@ -139,17 +122,4 @@ export const useSimulationStore = create<SimulationStoreState>((set) => ({
       inputs: { ...DEFAULT_SIMULATION_INPUTS },
       activePresetId: 'neutral-heel',
     }),
-
-  setPlayback: (partial) =>
-    set((state) => ({
-      playback: { ...state.playback, ...partial },
-    })),
-
-  setPlaybackTime: (time) =>
-    set((state) => ({
-      playback: {
-        ...state.playback,
-        time: clamp(time, 0, state.playback.duration),
-      },
-    })),
 }))

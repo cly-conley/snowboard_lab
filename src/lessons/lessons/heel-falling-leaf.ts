@@ -3,11 +3,13 @@ import type { Lesson } from '../lesson-types'
 export const heelFallingLeafLesson: Lesson = {
   id: 'heel-falling-leaf',
   number: 4,
+  level: 'beginner',
   title: 'Heel-side Falling Leaf',
   priority: true,
   subtitle: 'Core beginner maneuver: traversing both ways across the slope on your heel edge.',
   description:
     'The heel-side falling leaf teaches you to descend any beginner slope safely by linking diagonal traverses in both directions while staying on your uphill heel edge.',
+  focus: ['Traverse initiation', 'Direction reversal', 'Edge hold'],
   objectives: [
     'Hold a stable across-the-slope heel-edge starting stance.',
     'Initiate a controlled traverse by coordinating gentle pressure shifts with board heading.',

@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 import {
   boardPointToSlope,
   boardYawRadToHeadingDeg,
+  courseHeadingDegToBoardYawRad,
+  deriveFacingFromYawRad,
   getBindingXPositions,
   getBoardSlopeQuaternion,
   getFacingSign,
@@ -79,5 +81,29 @@ describe('coordinate-system', () => {
     const pW = slopePointToWorld({ x: 0, y: 0, z: 1 }, 12)
     expect(pW.y).toBeCloseTo(-Math.sin((12 * Math.PI) / 180), 5)
     expect(pW.z).toBeCloseTo(Math.cos((12 * Math.PI) / 180), 5)
+  })
+
+  it('maps continuous courseHeadingDeg smoothly across 0 -> 90 (fall line) -> 180 for both stances', () => {
+    for (const stance of ['regular', 'goofy'] as const) {
+      const s = getStanceSign(stance)
+
+      // 30 deg matches facing='downhill', heading=+30
+      const yaw30 = courseHeadingDegToBoardYawRad(30, stance)
+      expect(yaw30).toBeCloseTo(headingDegToBoardYawRad(30, stance, 'downhill'), 6)
+      expect(deriveFacingFromYawRad(yaw30)).toBe('downhill')
+
+      // 90 deg points nose straight down the fall line (+Z_S)
+      const yaw90 = courseHeadingDegToBoardYawRad(90, stance)
+      const nose90 = boardPointToSlope({ x: s, y: 0, z: 0 }, getBoardSlopeQuaternion(yaw90, 0, 0, stance))
+      expect(nose90.z).toBeCloseTo(1, 5)
+      expect(nose90.x).toBeCloseTo(0, 5)
+
+      // 150 deg matches facing='uphill', heading=+30 (mod 2pi)
+      const yaw150 = courseHeadingDegToBoardYawRad(150, stance)
+      const legacyUphill30 = headingDegToBoardYawRad(30, stance, 'uphill')
+      expect(Math.cos(yaw150)).toBeCloseTo(Math.cos(legacyUphill30), 6)
+      expect(Math.sin(yaw150)).toBeCloseTo(Math.sin(legacyUphill30), 6)
+      expect(deriveFacingFromYawRad(yaw150)).toBe('uphill')
+    }
   })
 })

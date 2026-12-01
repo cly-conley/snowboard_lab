@@ -3,10 +3,12 @@ import type { Lesson } from '../lesson-types'
 export const toeFallingLeafLesson: Lesson = {
   id: 'toe-falling-leaf',
   number: 5,
+  level: 'beginner',
   title: 'Toe-side Falling Leaf',
   subtitle: 'Linking controlled toe-edge traverses while managing uphill-facing visibility.',
   description:
     'Mirror the falling leaf pattern on your toe edge. Facing uphill requires steady shin-to-boot-tongue contact and scanning over your lead shoulder toward the downhill direction.',
+  focus: ['Toe-edge traverse', 'Boot tongue contact', 'Look downhill'],
   objectives: [
     'Hold a balanced uphill-facing toe-edge starting posture.',
     'Initiate and link traverses in both directions while keeping shins pressed into boot tongues.',

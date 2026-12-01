@@ -3,10 +3,12 @@ import type { Lesson } from '../lesson-types'
 export const heelEdgeLesson: Lesson = {
   id: 'heel-edge',
   number: 2,
+  level: 'beginner',
   title: 'Heel Edge Control',
   subtitle: 'Engaging the uphill heel edge for controlled sideslip and braking.',
   description:
     'Discover how lifting your toes, flexing your knees, and stacking your hips slightly uphill engages the heel edge to slow down or stop.',
+  focus: ['Heel edge angle', 'Ankle/knee flex', 'Controlled sideslip'],
   objectives: [
     'Engage the uphill heel edge while facing downhill.',
     'Coordinate ankle dorsiflexion and knee flexion without sitting back past the edge.',
